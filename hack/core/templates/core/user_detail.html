@@ -1,0 +1,31 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+    <h1>{{ profile_user.username }}</h1>
+
+    <p>Дата рождения:
+        {% if profile_user.birth_date %}{{ profile_user.birth_date|date:"d.m.Y" }}{% else %}не указана{% endif %}
+    </p>
+
+    <h2>Группы</h2>
+    {% if profile_user.member_groups.all %}
+        <ul>
+            {% for group in profile_user.member_groups.all %}
+                <li>{{ group.name }}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Не состоит в группах.</p>
+    {% endif %}
+
+    <h2>Список желаемых подарков</h2>
+    {% if profile_user.wishes.all %}
+        <ul>
+            {% for wish in profile_user.wishes.all %}
+                <li>{{ wish.title }}{% if wish.description %} — {{ wish.description }}{% endif %}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Список пуст.</p>
+    {% endif %}
+{% endblock %}
