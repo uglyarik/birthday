@@ -6,6 +6,19 @@
         <p class="birthday">🎂 Дата рождения:
             {% if profile_user.birth_date %}{{ profile_user.birth_date|date:"d.m.Y" }}{% else %}не указана{% endif %}
         </p>
+        {% if profile_user != user %}
+            {% if is_subscribed %}
+                <form method="post" action="{% url 'unsubscribe_friend' profile_user.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Отписаться от дней рождения</button>
+                </form>
+            {% else %}
+                <form method="post" action="{% url 'subscribe_friend' profile_user.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary">Подписаться на дни рождения</button>
+                </form>
+            {% endif %}
+        {% endif %}
     </div>
 
     <div class="card">

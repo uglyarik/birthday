@@ -3,11 +3,28 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 
 from .forms import RegisterForm, WishForm, GroupForm
-from .models import User, Wish, Group
+from .models import User, Wish, Group, FriendSubscription, GroupSubscription
 
 
+@login_required
 def dashboard(request):
-    return render(request, 'core/dashboard.html')
+    people = set()
+    for sub in request.user.friend_subscriptions.all():
+        people.add(sub.friend)
+    for sub in request.user.group_subscriptions.all():
+        for member in sub.group.members.all():
+            people.add(member)
+    people.discard(request.user)
+
+    upcoming = []
+    for person in people:
+        if person.birth_date:
+            days = person.days_until_birthday()
+            if days <= 30:
+                upcoming.append({'user': person, 'days': days})
+    upcoming.sort(key=lambda item: item['days'])
+
+    return render(request, 'core/dashboard.html', {'upcoming': upcoming})
 
 
 def register(request):
@@ -32,7 +49,12 @@ def user_list(request):
 def user_detail(request, user_id):
     profile_user = get_object_or_404(User, id=user_id)
     wish_form = WishForm()
-    return render(request, 'core/user_detail.html', {'profile_user': profile_user, 'wish_form': wish_form})
+    is_subscribed = request.user.friend_subscriptions.filter(friend=profile_user).exists()
+    return render(request, 'core/user_detail.html', {
+        'profile_user': profile_user,
+        'wish_form': wish_form,
+        'is_subscribed': is_subscribed,
+    })
 
 
 @login_required
@@ -52,6 +74,22 @@ def delete_wish(request, wish_id):
     if wish.user == request.user:
         wish.delete()
     return redirect('user_detail', user_id=request.user.id)
+
+
+@login_required
+def subscribe_friend(request, user_id):
+    friend = get_object_or_404(User, id=user_id)
+    if request.method == 'POST':
+        FriendSubscription.objects.get_or_create(subscriber=request.user, friend=friend)
+    return redirect('user_detail', user_id=friend.id)
+
+
+@login_required
+def unsubscribe_friend(request, user_id):
+    friend = get_object_or_404(User, id=user_id)
+    if request.method == 'POST':
+        FriendSubscription.objects.filter(subscriber=request.user, friend=friend).delete()
+    return redirect('user_detail', user_id=friend.id)
 
 
 @login_required
@@ -76,7 +114,8 @@ def create_group(request):
 @login_required
 def group_detail(request, group_id):
     group = get_object_or_404(Group, id=group_id)
-    return render(request, 'core/group_detail.html', {'group': group})
+    is_subscribed = request.user.group_subscriptions.filter(group=group).exists()
+    return render(request, 'core/group_detail.html', {'group': group, 'is_subscribed': is_subscribed})
 
 
 @login_required
@@ -92,4 +131,20 @@ def leave_group(request, group_id):
     group = get_object_or_404(Group, id=group_id)
     if request.method == 'POST':
         group.members.remove(request.user)
+    return redirect('group_detail', group_id=group.id)
+
+
+@login_required
+def subscribe_group(request, group_id):
+    group = get_object_or_404(Group, id=group_id)
+    if request.method == 'POST':
+        GroupSubscription.objects.get_or_create(subscriber=request.user, group=group)
+    return redirect('group_detail', group_id=group.id)
+
+
+@login_required
+def unsubscribe_group(request, group_id):
+    group = get_object_or_404(Group, id=group_id)
+    if request.method == 'POST':
+        GroupSubscription.objects.filter(subscriber=request.user, group=group).delete()
     return redirect('group_detail', group_id=group.id)

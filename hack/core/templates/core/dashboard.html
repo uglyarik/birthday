@@ -3,6 +3,22 @@
 {% block content %}
     <div class="card">
         <h1>Скоро дни рождения</h1>
-        <p class="muted">Здесь будут ближайшие дни рождения тех, на кого вы подписаны.</p>
+        {% if upcoming %}
+            <ul class="wish-list">
+                {% for item in upcoming %}
+                    <li>
+                        <div>
+                            <a href="{% url 'user_detail' item.user.id %}"><strong>{{ item.user.username }}</strong></a>
+                            <span class="muted">— {{ item.user.birth_date|date:"d.m" }}</span>
+                        </div>
+                        <span class="tag">
+                            {% if item.days == 0 %}сегодня 🎉{% else %}через {{ item.days }} дн.{% endif %}
+                        </span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">Пока пусто. Подпишитесь на друзей или группы, чтобы видеть их ближайшие дни рождения.</p>
+        {% endif %}
     </div>
 {% endblock %}
