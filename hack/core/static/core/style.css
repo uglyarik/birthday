@@ -450,3 +450,25 @@ ul.errorlist {
     font-size: 46px;
     margin-bottom: 8px;
 }
+
+.search-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.search-form input {
+    flex: 1;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: inherit;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+}
+
+.search-form input:focus {
+    outline: none;
+    border-color: var(--violet);
+}

@@ -16,6 +16,14 @@ class RegisterForm(UserCreationForm):
         self.fields.pop('usable_password', None)
 
 
+class ProfileForm(forms.ModelForm):
+    birth_date = forms.DateField(widget=forms.DateInput(attrs={'type': 'date'}), required=False)
+
+    class Meta:
+        model = User
+        fields = ['username', 'birth_date']
+
+
 class WishForm(forms.ModelForm):
     class Meta:
         model = Wish

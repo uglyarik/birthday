@@ -4,7 +4,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 
-from .forms import RegisterForm, WishForm, GroupForm, ChatMessageForm
+from .forms import RegisterForm, ProfileForm, WishForm, GroupForm, ChatMessageForm
 from .models import User, Wish, Group, FriendSubscription, GroupSubscription, ChatMessage
 
 
@@ -42,9 +42,24 @@ def register(request):
 
 
 @login_required
+def edit_profile(request):
+    if request.method == 'POST':
+        form = ProfileForm(request.POST, instance=request.user)
+        if form.is_valid():
+            form.save()
+            return redirect('user_detail', user_id=request.user.id)
+    else:
+        form = ProfileForm(instance=request.user)
+    return render(request, 'core/edit_profile.html', {'form': form})
+
+
+@login_required
 def user_list(request):
+    query = request.GET.get('q', '')
     users = User.objects.all()
-    return render(request, 'core/user_list.html', {'users': users})
+    if query:
+        users = users.filter(username__icontains=query)
+    return render(request, 'core/user_list.html', {'users': users, 'query': query})
 
 
 @login_required
