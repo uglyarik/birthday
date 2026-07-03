@@ -48,12 +48,28 @@
                         <div>
                             <strong>{{ wish.title }}</strong>
                             {% if wish.description %}<span class="muted">— {{ wish.description }}</span>{% endif %}
+                            {% if wish.link %} <a href="{{ wish.link }}" target="_blank" rel="noopener">ссылка</a>{% endif %}
+                            {% if profile_user != user and wish.reserved_by %}
+                                <span class="reserved">{% if wish.reserved_by == user %}вы зарезервировали{% else %}уже зарезервировано{% endif %}</span>
+                            {% endif %}
                         </div>
                         {% if profile_user == user %}
                             <form method="post" action="{% url 'delete_wish' wish.id %}">
                                 {% csrf_token %}
                                 <button type="submit" class="btn btn-danger">Удалить</button>
                             </form>
+                        {% else %}
+                            {% if not wish.reserved_by %}
+                                <form method="post" action="{% url 'reserve_wish' wish.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-primary">Зарезервировать</button>
+                                </form>
+                            {% elif wish.reserved_by == user %}
+                                <form method="post" action="{% url 'unreserve_wish' wish.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger">Отменить резерв</button>
+                                </form>
+                            {% endif %}
                         {% endif %}
                     </li>
                 {% endfor %}

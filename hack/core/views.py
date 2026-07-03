@@ -10,22 +10,7 @@ from .models import User, Wish, Group, FriendSubscription, GroupSubscription, Ch
 
 @login_required
 def dashboard(request):
-    people = set()
-    for sub in request.user.friend_subscriptions.all():
-        people.add(sub.friend)
-    for sub in request.user.group_subscriptions.all():
-        for member in sub.group.members.all():
-            people.add(member)
-    people.discard(request.user)
-
-    upcoming = []
-    for person in people:
-        if person.birth_date:
-            days = person.days_until_birthday()
-            if days <= 30:
-                upcoming.append({'user': person, 'days': days})
-    upcoming.sort(key=lambda item: item['days'])
-
+    upcoming = request.user.upcoming_birthdays()
     return render(request, 'core/dashboard.html', {'upcoming': upcoming})
 
 
@@ -59,6 +44,7 @@ def user_list(request):
     users = User.objects.all()
     if query:
         users = users.filter(username__icontains=query)
+    users = sorted(users, key=lambda u: u.days_until_birthday() if u.birth_date else 999999)
     return render(request, 'core/user_list.html', {'users': users, 'query': query})
 
 
@@ -95,6 +81,31 @@ def delete_wish(request, wish_id):
     if wish.user == request.user:
         wish.delete()
     return redirect('user_detail', user_id=request.user.id)
+
+
+@login_required
+def reserve_wish(request, wish_id):
+    wish = get_object_or_404(Wish, id=wish_id)
+    if request.method == 'POST' and wish.user != request.user and wish.reserved_by is None:
+        wish.reserved_by = request.user
+        wish.save()
+    return redirect('user_detail', user_id=wish.user.id)
+
+
+@login_required
+def unreserve_wish(request, wish_id):
+    wish = get_object_or_404(Wish, id=wish_id)
+    if request.method == 'POST' and wish.reserved_by == request.user:
+        wish.reserved_by = None
+        wish.save()
+    return redirect('user_detail', user_id=wish.user.id)
+
+
+@login_required
+def my_subscriptions(request):
+    friend_subs = request.user.friend_subscriptions.all()
+    group_subs = request.user.group_subscriptions.all()
+    return render(request, 'core/my_subscriptions.html', {'friend_subs': friend_subs, 'group_subs': group_subs})
 
 
 @login_required

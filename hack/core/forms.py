@@ -27,7 +27,7 @@ class ProfileForm(forms.ModelForm):
 class WishForm(forms.ModelForm):
     class Meta:
         model = Wish
-        fields = ['title', 'description']
+        fields = ['title', 'description', 'link']
 
 
 class GroupForm(forms.ModelForm):

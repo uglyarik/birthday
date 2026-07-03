@@ -24,6 +24,24 @@ class User(AbstractUser):
                 birthday = datetime.date(year + 1, 2, 28)
         return (birthday - today).days
 
+    def upcoming_birthdays(self):
+        people = set()
+        for sub in self.friend_subscriptions.all():
+            people.add(sub.friend)
+        for sub in self.group_subscriptions.all():
+            for member in sub.group.members.all():
+                people.add(member)
+        people.discard(self)
+
+        result = []
+        for person in people:
+            if person.birth_date:
+                days = person.days_until_birthday()
+                if days <= 30:
+                    result.append({'user': person, 'days': days})
+        result.sort(key=lambda item: item['days'])
+        return result
+
 
 class Group(models.Model):
     name = models.CharField(max_length=100)
@@ -42,6 +60,8 @@ class Wish(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='wishes')
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
+    link = models.URLField(blank=True)
+    reserved_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name='reserved_wishes')
 
     class Meta:
         verbose_name = 'подарок'

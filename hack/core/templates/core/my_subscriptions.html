@@ -1,0 +1,43 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+    <div class="card">
+        <h1>Мои подписки</h1>
+
+        <h2>Друзья</h2>
+        {% if friend_subs %}
+            <ul class="user-list">
+                {% for sub in friend_subs %}
+                    <li>
+                        <span class="avatar">{{ sub.friend.username|first|upper }}</span>
+                        <span class="info"><a href="{% url 'user_detail' sub.friend.id %}">{{ sub.friend.username }}</a></span>
+                        <form method="post" action="{% url 'unsubscribe_friend' sub.friend.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">Отписаться</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">Нет подписок на друзей.</p>
+        {% endif %}
+
+        <h2>Группы</h2>
+        {% if group_subs %}
+            <ul class="user-list">
+                {% for sub in group_subs %}
+                    <li>
+                        <span class="avatar">{{ sub.group.name|first|upper }}</span>
+                        <span class="info"><a href="{% url 'group_detail' sub.group.id %}">{{ sub.group.name }}</a></span>
+                        <form method="post" action="{% url 'unsubscribe_group' sub.group.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">Отписаться</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">Нет подписок на группы.</p>
+        {% endif %}
+    </div>
+{% endblock %}
