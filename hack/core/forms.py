@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import User, Wish
+from .models import User, Wish, Group
 
 
 class RegisterForm(UserCreationForm):
@@ -20,3 +20,9 @@ class WishForm(forms.ModelForm):
     class Meta:
         model = Wish
         fields = ['title', 'description']
+
+
+class GroupForm(forms.ModelForm):
+    class Meta:
+        model = Group
+        fields = ['name']

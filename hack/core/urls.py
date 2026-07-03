@@ -12,4 +12,9 @@ urlpatterns = [
     path('users/<int:user_id>/', views.user_detail, name='user_detail'),
     path('wishes/add/', views.add_wish, name='add_wish'),
     path('wishes/<int:wish_id>/delete/', views.delete_wish, name='delete_wish'),
+    path('groups/', views.group_list, name='group_list'),
+    path('groups/create/', views.create_group, name='create_group'),
+    path('groups/<int:group_id>/', views.group_detail, name='group_detail'),
+    path('groups/<int:group_id>/join/', views.join_group, name='join_group'),
+    path('groups/<int:group_id>/leave/', views.leave_group, name='leave_group'),
 ]

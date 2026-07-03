@@ -185,6 +185,11 @@ a {
     font-weight: 500;
 }
 
+.tag a {
+    color: var(--accent-dark);
+    text-decoration: none;
+}
+
 .form p {
     margin: 0 0 14px;
 }

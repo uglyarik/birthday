@@ -13,7 +13,7 @@
         {% if profile_user.member_groups.all %}
             <ul class="tag-list">
                 {% for group in profile_user.member_groups.all %}
-                    <li class="tag">{{ group.name }}</li>
+                    <li class="tag"><a href="{% url 'group_detail' group.id %}">{{ group.name }}</a></li>
                 {% endfor %}
             </ul>
         {% else %}

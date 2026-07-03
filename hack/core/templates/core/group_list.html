@@ -1,0 +1,28 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+    <div class="card">
+        <h1>Группы</h1>
+        {% if groups %}
+            <ul class="user-list">
+                {% for group in groups %}
+                    <li>
+                        <a href="{% url 'group_detail' group.id %}">{{ group.name }}</a>
+                        <span class="date">участников: {{ group.members.count }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">Групп пока нет.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Создать группу</h2>
+        <form method="post" action="{% url 'create_group' %}" class="form">
+            {% csrf_token %}
+            {{ group_form.as_p }}
+            <button type="submit" class="btn btn-primary">Создать</button>
+        </form>
+    </div>
+{% endblock %}
