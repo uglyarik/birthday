@@ -14,6 +14,10 @@ class Group(models.Model):
     creator = models.ForeignKey(User, on_delete=models.CASCADE, related_name='created_groups')
     members = models.ManyToManyField(User, related_name='member_groups')
 
+    class Meta:
+        verbose_name = 'группа'
+        verbose_name_plural = 'группы'
+
     def __str__(self):
         return self.name
 
@@ -23,6 +27,10 @@ class Wish(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
 
+    class Meta:
+        verbose_name = 'подарок'
+        verbose_name_plural = 'подарки'
+
     def __str__(self):
         return self.title
 
@@ -31,6 +39,10 @@ class FriendSubscription(models.Model):
     subscriber = models.ForeignKey(User, on_delete=models.CASCADE, related_name='friend_subscriptions')
     friend = models.ForeignKey(User, on_delete=models.CASCADE, related_name='friend_subscribers')
 
+    class Meta:
+        verbose_name = 'подписка на друга'
+        verbose_name_plural = 'подписки на друзей'
+
     def __str__(self):
         return f'{self.subscriber} -> {self.friend}'
 
@@ -38,6 +50,10 @@ class FriendSubscription(models.Model):
 class GroupSubscription(models.Model):
     subscriber = models.ForeignKey(User, on_delete=models.CASCADE, related_name='group_subscriptions')
     group = models.ForeignKey(Group, on_delete=models.CASCADE, related_name='subscribers')
+
+    class Meta:
+        verbose_name = 'подписка на группу'
+        verbose_name_plural = 'подписки на группы'
 
     def __str__(self):
         return f'{self.subscriber} -> {self.group}'
@@ -51,6 +67,8 @@ class ChatMessage(models.Model):
 
     class Meta:
         ordering = ['created_at']
+        verbose_name = 'сообщение чата'
+        verbose_name_plural = 'сообщения чата'
 
     def __str__(self):
         return f'{self.author}: {self.text[:20]}'

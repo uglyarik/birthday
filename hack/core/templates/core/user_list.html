@@ -1,14 +1,15 @@
 {% extends 'core/base.html' %}
 
 {% block content %}
-    <h1>Пользователи</h1>
-    <ul>
-        {% for u in users %}
-            <li>
-                <a href="{% url 'user_detail' u.id %}">{{ u.username }}</a>
-                —
-                {% if u.birth_date %}{{ u.birth_date|date:"d.m.Y" }}{% else %}дата не указана{% endif %}
-            </li>
-        {% endfor %}
-    </ul>
+    <div class="card">
+        <h1>Пользователи</h1>
+        <ul class="user-list">
+            {% for u in users %}
+                <li>
+                    <a href="{% url 'user_detail' u.id %}">{{ u.username }}</a>
+                    <span class="date">{% if u.birth_date %}{{ u.birth_date|date:"d.m.Y" }}{% else %}дата не указана{% endif %}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
 {% endblock %}

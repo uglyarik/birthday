@@ -1,31 +1,56 @@
 {% extends 'core/base.html' %}
 
 {% block content %}
-    <h1>{{ profile_user.username }}</h1>
+    <div class="card">
+        <h1>{{ profile_user.username }}</h1>
+        <p class="birthday">🎂 Дата рождения:
+            {% if profile_user.birth_date %}{{ profile_user.birth_date|date:"d.m.Y" }}{% else %}не указана{% endif %}
+        </p>
+    </div>
 
-    <p>Дата рождения:
-        {% if profile_user.birth_date %}{{ profile_user.birth_date|date:"d.m.Y" }}{% else %}не указана{% endif %}
-    </p>
+    <div class="card">
+        <h2>Группы</h2>
+        {% if profile_user.member_groups.all %}
+            <ul class="tag-list">
+                {% for group in profile_user.member_groups.all %}
+                    <li class="tag">{{ group.name }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">Не состоит в группах.</p>
+        {% endif %}
+    </div>
 
-    <h2>Группы</h2>
-    {% if profile_user.member_groups.all %}
-        <ul>
-            {% for group in profile_user.member_groups.all %}
-                <li>{{ group.name }}</li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p>Не состоит в группах.</p>
-    {% endif %}
+    <div class="card">
+        <h2>Список желаемых подарков</h2>
+        {% if profile_user.wishes.all %}
+            <ul class="wish-list">
+                {% for wish in profile_user.wishes.all %}
+                    <li>
+                        <div>
+                            <strong>{{ wish.title }}</strong>
+                            {% if wish.description %}<span class="muted">— {{ wish.description }}</span>{% endif %}
+                        </div>
+                        {% if profile_user == user %}
+                            <form method="post" action="{% url 'delete_wish' wish.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">Удалить</button>
+                            </form>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">Список пуст.</p>
+        {% endif %}
 
-    <h2>Список желаемых подарков</h2>
-    {% if profile_user.wishes.all %}
-        <ul>
-            {% for wish in profile_user.wishes.all %}
-                <li>{{ wish.title }}{% if wish.description %} — {{ wish.description }}{% endif %}</li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p>Список пуст.</p>
-    {% endif %}
+        {% if profile_user == user %}
+            <h3>Добавить подарок</h3>
+            <form method="post" action="{% url 'add_wish' %}" class="form">
+                {% csrf_token %}
+                {{ wish_form.as_p }}
+                <button type="submit" class="btn btn-primary">Добавить</button>
+            </form>
+        {% endif %}
+    </div>
 {% endblock %}
