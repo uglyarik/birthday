@@ -5,6 +5,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Дни рождения друзей</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'core/style.css' %}">
 </head>
 <body>
@@ -16,7 +19,7 @@
                     <a href="{% url 'dashboard' %}">Главная</a>
                     <a href="{% url 'user_list' %}">Пользователи</a>
                     <a href="{% url 'group_list' %}">Группы</a>
-                    <span class="nav-user">{{ user.username }}</span>
+                    <a href="{% url 'user_detail' user.id %}" class="nav-user">{{ user.username }}</a>
                     <form method="post" action="{% url 'logout' %}">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-ghost">Выйти</button>

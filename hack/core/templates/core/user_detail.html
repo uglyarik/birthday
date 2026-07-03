@@ -2,10 +2,13 @@
 
 {% block content %}
     <div class="card">
-        <h1>{{ profile_user.username }}</h1>
-        <p class="birthday">🎂 Дата рождения:
-            {% if profile_user.birth_date %}{{ profile_user.birth_date|date:"d.m.Y" }}{% else %}не указана{% endif %}
-        </p>
+        <div class="profile-head">
+            <span class="avatar avatar-lg">{{ profile_user.username|first|upper }}</span>
+            <div>
+                <h1>{{ profile_user.username }}</h1>
+                <p class="birthday">🎂 {% if profile_user.birth_date %}{{ profile_user.birth_date|date:"d.m.Y" }}{% else %}дата не указана{% endif %}</p>
+            </div>
+        </div>
         {% if profile_user != user %}
             {% if is_subscribed %}
                 <form method="post" action="{% url 'unsubscribe_friend' profile_user.id %}">
@@ -35,7 +38,7 @@
     </div>
 
     <div class="card">
-        <h2>Список желаемых подарков</h2>
+        <h2>Список желаемых подарков 🎁</h2>
         {% if profile_user.wishes.all %}
             <ul class="wish-list">
                 {% for wish in profile_user.wishes.all %}
@@ -66,4 +69,29 @@
             </form>
         {% endif %}
     </div>
+
+    {% if profile_user != user %}
+        <div class="card">
+            <h2>Обсуждение подарка 💬</h2>
+            <p class="muted">Именинник это обсуждение не видит.</p>
+            {% if chat_messages %}
+                <ul class="chat">
+                    {% for message in chat_messages %}
+                        <li>
+                            <span class="chat-author">{{ message.author.username }}</span>
+                            <span class="chat-time">{{ message.created_at|date:"d.m H:i" }}</span>
+                            <div class="chat-text">{{ message.text }}</div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="muted">Сообщений пока нет. Начните обсуждение!</p>
+            {% endif %}
+            <form method="post" action="{% url 'post_message' profile_user.id %}" class="form">
+                {% csrf_token %}
+                {{ chat_form.as_p }}
+                <button type="submit" class="btn btn-primary">Отправить</button>
+            </form>
+        </div>
+    {% endif %}
 {% endblock %}

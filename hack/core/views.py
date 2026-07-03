@@ -1,9 +1,11 @@
+from django.contrib.admin.models import LogEntry
+from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 
-from .forms import RegisterForm, WishForm, GroupForm
-from .models import User, Wish, Group, FriendSubscription, GroupSubscription
+from .forms import RegisterForm, WishForm, GroupForm, ChatMessageForm
+from .models import User, Wish, Group, FriendSubscription, GroupSubscription, ChatMessage
 
 
 @login_required
@@ -49,10 +51,14 @@ def user_list(request):
 def user_detail(request, user_id):
     profile_user = get_object_or_404(User, id=user_id)
     wish_form = WishForm()
+    chat_form = ChatMessageForm()
+    chat_messages = profile_user.gift_chat.all()
     is_subscribed = request.user.friend_subscriptions.filter(friend=profile_user).exists()
     return render(request, 'core/user_detail.html', {
         'profile_user': profile_user,
         'wish_form': wish_form,
+        'chat_form': chat_form,
+        'chat_messages': chat_messages,
         'is_subscribed': is_subscribed,
     })
 
@@ -74,6 +80,19 @@ def delete_wish(request, wish_id):
     if wish.user == request.user:
         wish.delete()
     return redirect('user_detail', user_id=request.user.id)
+
+
+@login_required
+def post_message(request, user_id):
+    about_user = get_object_or_404(User, id=user_id)
+    if request.method == 'POST' and about_user != request.user:
+        form = ChatMessageForm(request.POST)
+        if form.is_valid():
+            message = form.save(commit=False)
+            message.about_user = about_user
+            message.author = request.user
+            message.save()
+    return redirect('user_detail', user_id=about_user.id)
 
 
 @login_required
@@ -148,3 +167,10 @@ def unsubscribe_group(request, group_id):
     if request.method == 'POST':
         GroupSubscription.objects.filter(subscriber=request.user, group=group).delete()
     return redirect('group_detail', group_id=group.id)
+
+
+@staff_member_required
+def clear_actions(request):
+    if request.method == 'POST':
+        LogEntry.objects.filter(user=request.user).delete()
+    return redirect('admin:index')

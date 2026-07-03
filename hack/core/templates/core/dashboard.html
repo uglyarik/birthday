@@ -1,24 +1,35 @@
 {% extends 'core/base.html' %}
 
 {% block content %}
+    <div class="card hero">
+        <h1>Привет, {{ user.username }}! 👋</h1>
+        <p class="muted">
+            {% if upcoming %}Ближайших дней рождения: {{ upcoming|length }}. Не забудь поздравить!{% else %}Пока нет ближайших дней рождения среди твоих подписок.{% endif %}
+        </p>
+    </div>
+
     <div class="card">
-        <h1>Скоро дни рождения</h1>
+        <h2>Скоро дни рождения 🎉</h2>
         {% if upcoming %}
-            <ul class="wish-list">
+            <ul class="user-list">
                 {% for item in upcoming %}
                     <li>
-                        <div>
-                            <a href="{% url 'user_detail' item.user.id %}"><strong>{{ item.user.username }}</strong></a>
-                            <span class="muted">— {{ item.user.birth_date|date:"d.m" }}</span>
-                        </div>
-                        <span class="tag">
-                            {% if item.days == 0 %}сегодня 🎉{% else %}через {{ item.days }} дн.{% endif %}
+                        <a class="avatar" href="{% url 'user_detail' item.user.id %}">{{ item.user.username|first|upper }}</a>
+                        <span class="info">
+                            <a href="{% url 'user_detail' item.user.id %}">{{ item.user.username }}</a>
+                            <span class="date">🎂 {{ item.user.birth_date|date:"d.m" }}</span>
+                        </span>
+                        <span class="pill {% if item.days == 0 %}pill-today{% elif item.days <= 7 %}pill-soon{% endif %}">
+                            {% if item.days == 0 %}сегодня! 🎉{% else %}через {{ item.days }} дн.{% endif %}
                         </span>
                     </li>
                 {% endfor %}
             </ul>
         {% else %}
-            <p class="muted">Пока пусто. Подпишитесь на друзей или группы, чтобы видеть их ближайшие дни рождения.</p>
+            <div class="empty">
+                <div class="empty-emoji">🎈</div>
+                <p class="muted">Пока пусто. Подпишись на друзей или группы, чтобы видеть их дни рождения.</p>
+            </div>
         {% endif %}
     </div>
 {% endblock %}

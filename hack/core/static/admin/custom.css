@@ -28,3 +28,17 @@
 #site-name a {
     color: #ffffff;
 }
+
+.clear-actions-btn {
+    background: #ec4899;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.clear-actions-btn:hover {
+    background: #db2777;
+}

@@ -4,30 +4,30 @@
     <div class="card">
         <h1>{{ group.name }}</h1>
         <p class="muted">Создатель: {{ group.creator.username }}</p>
-
-        {% if user in group.members.all %}
-            <form method="post" action="{% url 'leave_group' group.id %}">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-danger">Выйти из группы</button>
-            </form>
-        {% else %}
-            <form method="post" action="{% url 'join_group' group.id %}">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-primary">Вступить</button>
-            </form>
-        {% endif %}
-
-        {% if is_subscribed %}
-            <form method="post" action="{% url 'unsubscribe_group' group.id %}">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-danger">Отписаться от дней рождения</button>
-            </form>
-        {% else %}
-            <form method="post" action="{% url 'subscribe_group' group.id %}">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-primary">Подписаться на дни рождения</button>
-            </form>
-        {% endif %}
+        <div class="btn-row">
+            {% if user in group.members.all %}
+                <form method="post" action="{% url 'leave_group' group.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Выйти из группы</button>
+                </form>
+            {% else %}
+                <form method="post" action="{% url 'join_group' group.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary">Вступить</button>
+                </form>
+            {% endif %}
+            {% if is_subscribed %}
+                <form method="post" action="{% url 'unsubscribe_group' group.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Отписаться от дней рождения</button>
+                </form>
+            {% else %}
+                <form method="post" action="{% url 'subscribe_group' group.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary">Подписаться на дни рождения</button>
+                </form>
+            {% endif %}
+        </div>
     </div>
 
     <div class="card">
@@ -36,8 +36,11 @@
             <ul class="user-list">
                 {% for member in group.members.all %}
                     <li>
-                        <a href="{% url 'user_detail' member.id %}">{{ member.username }}</a>
-                        <span class="date">{% if member.birth_date %}{{ member.birth_date|date:"d.m.Y" }}{% else %}—{% endif %}</span>
+                        <span class="avatar">{{ member.username|first|upper }}</span>
+                        <span class="info">
+                            <a href="{% url 'user_detail' member.id %}">{{ member.username }}</a>
+                            <span class="date">{% if member.birth_date %}🎂 {{ member.birth_date|date:"d.m.Y" }}{% else %}—{% endif %}</span>
+                        </span>
                     </li>
                 {% endfor %}
             </ul>

@@ -7,8 +7,11 @@
             <ul class="user-list">
                 {% for group in groups %}
                     <li>
-                        <a href="{% url 'group_detail' group.id %}">{{ group.name }}</a>
-                        <span class="date">участников: {{ group.members.count }}</span>
+                        <span class="avatar">{{ group.name|first|upper }}</span>
+                        <span class="info">
+                            <a href="{% url 'group_detail' group.id %}">{{ group.name }}</a>
+                            <span class="date">участников: {{ group.members.count }}</span>
+                        </span>
                     </li>
                 {% endfor %}
             </ul>
