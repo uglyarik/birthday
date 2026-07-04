@@ -27,4 +27,6 @@ urlpatterns = [
     path('groups/<int:group_id>/subscribe/', views.subscribe_group, name='subscribe_group'),
     path('groups/<int:group_id>/unsubscribe/', views.unsubscribe_group, name='unsubscribe_group'),
     path('clear-actions/', views.clear_actions, name='clear_actions'),
+    path('offline/', views.offline, name='offline'),
+    path('sw.js', views.service_worker, name='service_worker'),
 ]

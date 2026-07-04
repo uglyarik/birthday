@@ -200,3 +200,11 @@ def clear_actions(request):
     if request.method == 'POST':
         LogEntry.objects.filter(user=request.user).delete()
     return redirect('admin:index')
+
+
+def offline(request):
+    return render(request, 'core/offline.html')
+
+
+def service_worker(request):
+    return render(request, 'core/sw.js', content_type='application/javascript')

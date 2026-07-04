@@ -5,6 +5,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Дни рождения друзей</title>
+    <link rel="manifest" href="{% static 'core/manifest.json' %}">
+    <meta name="theme-color" content="#7c3aed">
     <script>
         function applyTheme() {
             const saved = localStorage.getItem('theme');
@@ -51,5 +53,10 @@
     <main class="container">
         {% block content %}{% endblock %}
     </main>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js');
+        }
+    </script>
 </body>
 </html>
